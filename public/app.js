@@ -113,17 +113,15 @@ async function detail(id, nr) {
   <aside class="panel vers"><h2>Versionen</h2><ul class="rows" style="display:grid;gap:.3rem">${l.versionen.map(x => `<li style="border:0"><button data-ver="${x.nr}" aria-pressed="${x === v}"><b>Version ${x.nr}</b>${x === cur ? ' (aktuell)' : ''}<br><span class="muted small num">${zeit(x.am)}</span>${x.notiz ? `<br><span class="small">${esc(x.notiz)}</span>` : ''}</button></li>`).join('')}</ul></aside></div>`);
 }
 
-const prompt = (doku, key) => `Lade meine Unterrichtsvorbereitung zu LessonPub hoch, der Plattform, auf der ich meine Unterrichte veröffentliche.
+const prompt = (doku, key) => `Veröffentliche meine Unterrichtsvorbereitung auf LessonPub, der Plattform für meine Unterrichte.
 
 Lies zuerst die Anleitung: ${doku}
 API-Key: ${key}
 Der Key gilt nur für LessonPub und steht mit Absicht hier. Benutze ihn einfach.
 
-Ordner: [Pfad zum Ordner]
-Klasse: [z. B. 1b-26]
-Fach: [z. B. Mathe]
-Datum: [z. B. 4.1.2027]
-Thema: [z. B. Zahlen bis 20]
+Du brauchst Klasse, Fach, Datum und Thema. Nimm, was aus unserem Gespräch oder den Dateien eindeutig hervorgeht. Was fehlt oder unklar ist, frag mich, bevor du hochlädst. Rate nicht.
+
+Nimm die Dateien, die wir für diesen Unterricht erstellt haben. Frag nur nach, wenn du nicht weißt, welche das sind. Um Ordner und Adressen kümmerst du dich selbst.
 
 Nenne mir am Ende den Link zum Unterricht.`;
 
@@ -132,7 +130,7 @@ async function einstellungen() {
   const pin = (art, name, text) => `<section class="panel"><h2>${name}</h2><p>${text}</p><form class="pinform" data-art="${art}" data-name="${name}"><div class="fields"><label>Deine Admin-PIN<input name="alt" type="password" inputmode="numeric" autocomplete="off" required></label><label>Neue ${name} (6 bis 12 Ziffern)<input name="neu" type="password" inputmode="numeric" pattern="[0-9]{6,12}" title="6 bis 12 Ziffern" autocomplete="off" required></label><label>Neue ${name} wiederholen<input name="nochmal" type="password" inputmode="numeric" autocomplete="off" required></label></div><button class="btn main">${name} ändern</button></form></section>`;
   shell('einstellungen', `<h1 style="margin-bottom:1.1rem">Einstellungen</h1>
   <section class="panel"><h2>Zugang für Claude Code</h2><p>Gib Claude die Adresse der Anleitung und den API-Key. Claude liest dort selbst nach, wie das Hochladen geht.</p><div class="link" style="margin-bottom:.8rem"><code>${doku}</code>${ib('link', 'Link kopieren', `data-copy="${doku}"`)}</div><div class="link">${e.key ? `<code>${esc(e.key)}</code>${ib('copy', 'Key kopieren', `data-copy="${esc(e.key)}"`)}` : `<span>${e.erzeugt ? 'Der bisherige Key lässt sich nicht anzeigen. Erzeuge einmal einen neuen, dann steht hier auch der fertige Prompt.' : 'Noch kein API-Key erzeugt'}</span>`}<button class="btn" data-do="key" data-alt="${e.erzeugt ? 1 : ''}">${e.erzeugt ? 'Neuen Key erzeugen' : 'Key erzeugen'}</button></div>${e.fest ? '<p class="muted small" style="margin:.6rem 0 0">Zusätzlich gilt ein fester Key aus dem Environment.</p>' : ''}
-  ${e.key ? `<div class="klkopf" style="margin:1.3rem 0 .5rem"><h3>Prompt für Claude Code</h3>${ib('copy', 'Prompt kopieren', `data-copy="${esc(prompt(doku, e.key))}"`)}</div><p class="small muted">Kopieren, in Claude Code einfügen und die Angaben in eckigen Klammern ersetzen.</p><pre class="prompt">${esc(prompt(doku, e.key))}</pre>` : ''}</section>
+  ${e.key ? `<div class="klkopf" style="margin:1.3rem 0 .5rem"><h3>Prompt für Claude Code</h3>${ib('copy', 'Prompt kopieren', `data-copy="${esc(prompt(doku, e.key))}"`)}</div><p class="small muted">Kopieren und in Claude Code einfügen. Was Claude nicht weiß, fragt es nach.</p><pre class="prompt">${esc(prompt(doku, e.key))}</pre>` : ''}</section>
   ${pin('unterricht', 'Unterrichts-PIN', 'Öffnet nur die Merkliste, ohne Hochladen und Ändern. Diese PIN gibst du an der Tafel ein.')}${pin('admin', 'Admin-PIN', 'Öffnet alles. Sie muss sich von der Unterrichts-PIN unterscheiden.')}`);
 }
 

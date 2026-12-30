@@ -20,6 +20,19 @@ Alle Aufrufe außer dieser Anleitung und den QR-Codes brauchen den API-Key:
 
 Den Key gibt dir die Lehrkraft (in LessonPub unter „Einstellungen“). Er gilt nur für LessonPub und darf im Prompt stehen, du kannst ihn direkt verwenden. Nur in Dateien, die hochgeladen werden, gehört er nicht.
 
+## Vor dem Hochladen klären
+
+Du brauchst **Klasse, Fach, Datum und Thema**.
+
+- Übernimm, was aus dem Gespräch oder den Dateien eindeutig hervorgeht.
+- Fehlt etwas oder ist es unklar, **frage die Lehrkraft, bevor du hochlädst**, am besten alles in einer Frage. Rate nicht, setze kein heutiges Datum ein und lade keine Beispielwerte aus dieser Anleitung oder Platzhalter wie \`[z. B. Mathe]\` hoch.
+- Biete dabei die Klassen und Fächer an, die es schon gibt (\`GET /api/unterrichte\`, ohne archivierte). Sagt die Lehrkraft „1b“ und es gibt genau eine passende Klasse wie \`1b-26\`, nimm diese.
+- Gibt es für Klasse, Fach und Datum schon einen Unterricht mit anderem Thema, frage nach, ob er eine neue Version bekommen soll.
+
+**Quelle:** Nimm die Dateien, die ihr für diesen Unterricht erstellt habt. Frage nur, wenn du nicht weißt, welche gemeint sind. Prüfe, dass nichts Fremdes dabei ist.
+
+**Ziel:** Frage nie nach einem Zielordner. Die Adresse ergibt sich aus Klasse, Fach und Datum, LessonPub vergibt sie. Musst du die Dateien erst zusammenstellen, benenne den Ordner selbst nach demselben Muster, z. B. \`1b-26_mathe_2027-01-04\`.
+
 ## Paket vorbereiten
 
 Alles in einen Ordner legen. LessonPub erzeugt daraus selbst eine Übersichtsseite mit Kacheln:
@@ -51,7 +64,7 @@ Braucht nur bash und curl.
     export LESSONPUB_KEY='<API-KEY>'
     bash /tmp/lessonpub.sh ./mein-paket '1b-26' 'Mathe' '2027-01-04' 'Zahlen bis 20' 'Aufgabe 4 leichter'
 
-Angaben: Ordner, Klasse, Fach, Datum (JJJJ-MM-TT), Thema und freiwillig, was an dieser Version neu ist. Die Antwort ist JSON mit \`url\`, \`version\` und den Links aller \`materialien\`. Nenne der Lehrkraft den Link. Sieh vorher mit \`GET /api/unterrichte\` nach, welche Schreibweisen für Klasse und Fach schon benutzt werden.
+Angaben: Ordner, Klasse, Fach, Datum (JJJJ-MM-TT), Thema und freiwillig, was an dieser Version neu ist. Die Antwort ist JSON mit \`url\`, \`version\` und den Links aller \`materialien\`. Nenne der Lehrkraft den Link.
 
 ## QR-Code auf ein Arbeitsblatt drucken
 
