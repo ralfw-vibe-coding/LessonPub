@@ -54,18 +54,27 @@ const lesbar = s => { s = s.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim(
 export const pfadUrl = p => p.split('/').map(encodeURIComponent).join('/');
 
 // Was jemand oeffnen kann: Webseiten, Ordner mit index.html (= App) und PDFs.
+// Sind HTML-Seiten mit <meta name="lessonpub" content="kachel"> gekennzeichnet, zaehlen bei HTML nur diese.
 export function materialien(dateien) {
   const apps = dateien.filter(d => /\/index\.html?$/i.test(d.pfad)).map(d => ({ d, ordner: d.pfad.replace(/index\.html?$/i, '') }))
     .filter((a, _, alle) => !alle.some(b => b !== a && a.ordner.startsWith(b.ordner)));
-  const aus = apps.map(({ d, ordner }) => ({ art: 'App', titel: d.titel || lesbar(ordner.split('/').at(-2)), pfad: ordner }));
+  const app = (d, ordner) => ({ art: 'App', titel: d.titel || lesbar(ordner.split('/').at(-2)), pfad: ordner });
+  const seite = d => ({ art: 'Webseite', titel: d.titel || lesbar(d.pfad.split('/').pop()), pfad: d.pfad });
+  const markiert = dateien.filter(d => d.kachel);
+  const aus = markiert.length
+    ? markiert.map(d => /\/index\.html?$/i.test(d.pfad) ? app(d, d.pfad.replace(/index\.html?$/i, '')) : seite(d))
+    : apps.map(({ d, ordner }) => app(d, ordner));
   for (const d of dateien) {
     if (apps.some(a => d.pfad.startsWith(a.ordner))) continue;
-    if (/\.html?$/i.test(d.pfad)) aus.push({ art: 'Webseite', titel: d.titel || lesbar(d.pfad.split('/').pop()), pfad: d.pfad });
+    if (/\.html?$/i.test(d.pfad)) { if (!markiert.length) aus.push(seite(d)); }
     else if (/\.pdf$/i.test(d.pfad)) aus.push({ art: 'PDF', titel: lesbar(d.pfad.split('/').pop()), pfad: d.pfad, groesse: d.groesse });
   }
   const rang = { Webseite: 0, App: 1, PDF: 2 };
   return aus.sort((a, b) => rang[a.art] - rang[b.art] || a.titel.localeCompare(b.titel, 'de')).map(m => ({ ...m, url: pfadUrl(m.pfad) }));
 }
+
+export const htmlKachel = html => (html.replace(/<!--[\s\S]*?-->/g, '').match(/<meta\b[^>]*>/gi) ?? [])
+  .some(m => /\bname\s*=\s*["']?lessonpub["'\s/>]/i.test(m) && /\bcontent\s*=\s*["']?\s*kachel\s*["'\s/>]/i.test(m));
 
 export function htmlTitel(html) {
   const t = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1];

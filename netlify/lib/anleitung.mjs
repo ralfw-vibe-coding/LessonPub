@@ -27,7 +27,13 @@ Alles in einen Ordner legen. LessonPub erzeugt daraus selbst eine Übersichtssei
 - **HTML-Datei** (z. B. \`praesentation.html\`) wird eine Kachel „Webseite“. Der Name kommt aus \`<title>\`.
 - **Unterordner mit \`index.html\`** (z. B. \`zahlen-uebung/index.html\`) wird eine Kachel „App“. Der Name kommt aus \`<title>\`.
 - **PDF** wird eine Kachel zum Anzeigen und Herunterladen. Der Name kommt vom Dateinamen, also gern lesbar und mit Umlauten: \`Übungsblatt Nachbarzahlen.pdf\`.
-- Andere Dateien (CSS, JS, Bilder, Ton) sind erreichbar, bekommen aber keine Kachel.
+- Andere Dateien (CSS, JS, Bilder, Ton) sind erreichbar, bekommen aber keine Kachel. Das gilt auch für alles in einem App-Ordner, auch für PDFs. Arbeitsblätter also außerhalb ablegen.
+
+**Kacheln selbst bestimmen:** Hat das Paket HTML-Seiten, die keine eigene Kachel bekommen sollen (z. B. \`seite2.html\`), kennzeichne im \`<head>\` alle Seiten, die eine bekommen sollen:
+
+    <meta name="lessonpub" content="kachel">
+
+Sobald mindestens eine Seite gekennzeichnet ist, bekommen bei HTML **nur** die gekennzeichneten eine Kachel, auch bei Apps in Unterordnern. PDFs sind davon nicht betroffen. Ohne Kennzeichnung gelten die Regeln oben.
 
 Regeln:
 

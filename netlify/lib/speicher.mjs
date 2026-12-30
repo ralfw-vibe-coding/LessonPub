@@ -4,7 +4,7 @@
 //            einstellungen, versuche/...
 //   dateien: <klasse>/<fach>/<datum>/<upload>/<teil>/<pfad>
 import { randomBytes, randomInt } from 'node:crypto';
-import { Fehler, MAX_DATEI, MAX_DATEIEN, TEIL, adresse, htmlTitel, slug } from './modell.mjs';
+import { Fehler, MAX_DATEI, MAX_DATEIEN, TEIL, adresse, htmlKachel, htmlTitel } from './modell.mjs';
 
 const ABC = 'abcdefghjkmnpqrstuvwxyz23456789';   // ohne leicht verwechselbare Zeichen
 const kuerzel = n => Array.from({ length: n }, () => ABC[randomInt(ABC.length)]).join('');
@@ -106,8 +106,8 @@ export function speicher(daten, dateien) {
     if (!Number.isInteger(teil) || teil < 0 || teil * TEIL + blob.size > MAX_DATEI)
       throw new Fehler(413, `„${pfad}“ ist zu groß. Erlaubt sind ${MAX_DATEI / 1e6} MB je Datei.`);
     const bytes = await blob.arrayBuffer();
-    const titel = teil === 0 && /\.html?$/i.test(pfad) ? htmlTitel(new TextDecoder().decode(bytes.slice(0, 200_000))) : '';
-    await dateien.set(`${up.id}/${upload}/${teil}/${pfad}`, bytes, { metadata: { groesse: blob.size, titel } });
+    const kopf = teil === 0 && /\.html?$/i.test(pfad) ? new TextDecoder().decode(bytes.slice(0, 200_000)) : '';
+    await dateien.set(`${up.id}/${upload}/${teil}/${pfad}`, bytes, { metadata: { groesse: blob.size, titel: htmlTitel(kopf), kachel: htmlKachel(kopf) } });
   }
 
   async function veroeffentliche(upload) {
@@ -117,13 +117,13 @@ export function speicher(daten, dateien) {
     const teile = await parallel(blobs, async b => {
       const rest = b.key.slice(prefix.length), i = rest.indexOf('/');
       const m = (await dateien.getMetadata(b.key))?.metadata ?? {};
-      return { teil: +rest.slice(0, i), pfad: rest.slice(i + 1), groesse: +m.groesse || 0, titel: m.titel };
+      return { teil: +rest.slice(0, i), pfad: rest.slice(i + 1), groesse: +m.groesse || 0, titel: m.titel, kachel: m.kachel };
     });
     const map = new Map();
     for (const t of teile.sort((a, b) => a.teil - b.teil)) {
       const d = map.get(t.pfad) ?? { pfad: t.pfad, groesse: 0, teile: 0 };
       if (t.teil !== d.teile || d.groesse !== t.teil * TEIL) throw new Fehler(409, `„${t.pfad}“ ist unvollständig. Bitte die Datei noch einmal hochladen.`);
-      d.teile++; d.groesse += t.groesse; if (t.titel) d.titel = t.titel;
+      d.teile++; d.groesse += t.groesse; if (t.titel) d.titel = t.titel; if (t.kachel) d.kachel = true;
       map.set(t.pfad, d);
     }
     if (!map.size) throw new Fehler(400, 'Es wurden noch keine Dateien hochgeladen.');

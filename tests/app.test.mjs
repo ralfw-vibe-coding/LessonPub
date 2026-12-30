@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { api } from '../netlify/lib/api.mjs';
 import { seiten } from '../netlify/lib/seiten.mjs';
-import { TEIL, htmlTitel, materialien, slug } from '../netlify/lib/modell.mjs';
+import { TEIL, htmlKachel, htmlTitel, materialien, slug } from '../netlify/lib/modell.mjs';
 
 function store() {
   const m = new Map();
@@ -57,6 +57,19 @@ test('Namen, Titel, Materialien', () => {
   assert.equal(htmlTitel('<title>\n Z&auml;hlen &amp; mehr&#33;</title>'), 'Zählen & mehr!');
   const m = materialien(['index.html', 'quiz/index.html', 'quiz/hilfe.html', 'quiz/sub/index.html', 'blatt.pdf', 'stil.css'].map(pfad => ({ pfad, groesse: 1 })));
   assert.deepEqual(m.map(x => [x.art, x.pfad]), [['Webseite', 'index.html'], ['App', 'quiz/'], ['PDF', 'blatt.pdf']]);
+});
+
+test('Kacheln per meta-Tag', async () => {
+  const M = '<meta name="lessonpub" content="kachel">';
+  for (const h of [M, "<META content='kachel' name='lessonpub' />", '<meta name=lessonpub content=kachel>']) assert.ok(htmlKachel(h), h);
+  for (const h of [`<!-- ${M} -->`, '<meta name="lessonpub" content="nein">', '<meta name="description" content="kachel">', '']) assert.ok(!htmlKachel(h), h);
+  const { ruf, hoch, seite } = aufbau();
+  const kacheln = async d => { const { j } = await hoch(S, d); return j.materialien.map(m => m.url.slice(j.url.length)); };
+  assert.deepEqual(await kacheln({ 'index.html': M + '<title>Start</title>', 'seite2.html': 'x', 'b.pdf': 'p' }), ['index.html', 'b.pdf']);
+  assert.deepEqual(await kacheln({ 'praes.html': M, 'quiz/index.html': M, 'quiz/extra.html': M, 'alt/index.html': 'x', 'alt/c.pdf': 'p' }), ['quiz/extra.html', 'praes.html', 'quiz/']);
+  assert.deepEqual(await kacheln({ 'index.html': 'x', 'seite2.html': 'x' }), ['index.html', 'seite2.html']);
+  const u = (await ruf('GET', '/unterrichte')).j[0];
+  assert.equal((await seite(u.adresse + 'v1/seite2.html')).status, 200);
 });
 
 test('Upload, neue Version, alte bleibt erreichbar', async () => {
