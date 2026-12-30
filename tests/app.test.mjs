@@ -165,6 +165,8 @@ test('Rollen, PINs und Key', async () => {
   assert.equal((await ruf('GET', '/merkliste', null, U)).status, 401);
   assert.equal((await an('222222')).status, 401); assert.equal((await an('333333')).j.rolle, 'unterricht');
   const k1 = (await ruf('POST', '/einstellungen/key', null, A)).j.key, k2 = (await ruf('POST', '/einstellungen/key', null, A)).j.key;
+  assert.equal((await ruf('GET', '/einstellungen', null, A)).j.key, k2);
+  assert.equal((await ruf('GET', '/einstellungen', null, { cookie: (await an('333333')).cookie })).status, 403);
   assert.equal((await ruf('GET', '/unterrichte', null, { authorization: 'Bearer ' + k1 })).status, 401);
   assert.equal((await ruf('GET', '/unterrichte', null, { authorization: 'Bearer ' + k2 })).status, 200);
 });

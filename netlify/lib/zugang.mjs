@@ -87,11 +87,12 @@ export function zugang(daten, env) {
       await aendere(c => { c.pins[rolle] = { salz, hash: hash(neu, salz), env: hash(envPin[rolle] ?? '', salz) }; return c; });
     },
 
+    // Der Key wird bewusst lesbar gespeichert: Die Einstellungen setzen ihn in den Beispiel-Prompt ein.
     async neuerKey() {
       const key = 'lp_' + randomBytes(24).toString('base64url');
-      await aendere(c => { c.key = { hash: sha(key), am: new Date().toISOString() }; return c; });
+      await aendere(c => { c.key = { hash: sha(key), klar: key, am: new Date().toISOString() }; return c; });
       return key;
     },
-    async keyInfo() { return { erzeugt: (await config()).key?.am ?? null, fest: (env('API_KEY')?.length ?? 0) >= 20 }; },
+    async keyInfo() { const k = (await config()).key; return { key: k?.klar ?? null, erzeugt: k?.am ?? null, fest: (env('API_KEY')?.length ?? 0) >= 20 }; },
   };
 }

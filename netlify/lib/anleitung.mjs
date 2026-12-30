@@ -18,7 +18,7 @@ Alle Aufrufe außer dieser Anleitung und den QR-Codes brauchen den API-Key:
 
     Authorization: Bearer <API-KEY>
 
-Den Key gibt dir die Lehrkraft (in LessonPub unter „Einstellungen“). Lege ihn nie in Dateien ab, die hochgeladen werden.
+Den Key gibt dir die Lehrkraft (in LessonPub unter „Einstellungen“). Er gilt nur für LessonPub und darf im Prompt stehen, du kannst ihn direkt verwenden. Nur in Dateien, die hochgeladen werden, gehört er nicht.
 
 ## Paket vorbereiten
 
