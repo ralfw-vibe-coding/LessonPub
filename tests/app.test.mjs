@@ -86,7 +86,7 @@ test('Upload, neue Version, alte bleibt erreichbar', async () => {
   const pdf = await seite(a.j.url + 'v1/' + encodeURIComponent('U\u0308bung a\u0308.pdf') + '?download');
   assert.equal(pdf.status, 200); assert.match(pdf.headers.get('content-disposition'), /attachment/); assert.equal(pdf.headers.get('content-type'), 'application/pdf');
   const s = await (await seite(a.j.url + 'v1/')).text();
-  assert.match(s, /Start/); assert.doesNotMatch(s, /Merkliste/);
+  assert.match(s, /Start/); assert.match(s, /class="tile"[^>]*target="_blank"/); assert.doesNotMatch(s, /Merkliste/);
   assert.equal((await seite(a.j.url.replace(/-\w{4}\/$/, '-zzzz/'))).status, 404);
   assert.equal((await seite(a.j.url.slice(0, -1))).headers.get('location'), a.j.url);
   const l = (await ruf('GET', '/unterrichte')).j;
