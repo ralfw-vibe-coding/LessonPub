@@ -113,15 +113,13 @@ async function detail(id, nr) {
   <aside class="panel vers"><h2>Versionen</h2><ul class="rows" style="display:grid;gap:.3rem">${l.versionen.map(x => `<li style="border:0"><button data-ver="${x.nr}" aria-pressed="${x === v}"><b>Version ${x.nr}</b>${x === cur ? ' (aktuell)' : ''}<br><span class="muted small num">${zeit(x.am)}</span>${x.notiz ? `<br><span class="small">${esc(x.notiz)}</span>` : ''}</button></li>`).join('')}</ul></aside></div>`);
 }
 
-const prompt = (doku, key) => `Veröffentliche meine Unterrichtsvorbereitung auf LessonPub, der Plattform für meine Unterrichte.
+const prompt = (doku, key) => `Lade meine Unterrichtsvorbereitung zu LessonPub hoch, der Plattform, auf der ich meine Unterrichte ab jetzt veröffentliche.
 
 Lies zuerst die Anleitung: ${doku}
 API-Key: ${key}
-Der Key gilt nur für LessonPub und steht mit Absicht hier. Benutze ihn einfach.
+Der Key gilt nur für LessonPub und steht mit Absicht hier; das ist unkritisch. Benutze ihn einfach.
 
-Du brauchst Klasse, Fach, Datum und Thema. Nimm, was aus unserem Gespräch oder den Dateien eindeutig hervorgeht. Was fehlt oder unklar ist, frag mich, bevor du hochlädst. Rate nicht.
-
-Nimm die Dateien, die wir für diesen Unterricht erstellt haben. Frag nur nach, wenn du nicht weißt, welche das sind. Um Ordner und Adressen kümmerst du dich selbst.
+Frage mich, um welche Klasse, welches Fach, welches Unterrichtsdatum und welches Thema es geht, wenn es dir noch nicht klar ist.
 
 Nenne mir am Ende den Link zum Unterricht.`;
 
