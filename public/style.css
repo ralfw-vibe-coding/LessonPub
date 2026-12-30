@@ -88,7 +88,7 @@ dialog::backdrop{background:rgba(20,35,35,.5)}
 .files{list-style:none;margin:0 0 1rem;padding:0;max-height:150px;overflow:auto;border:1px solid var(--line);border-radius:7px}
 .files li{display:flex;justify-content:space-between;gap:1rem;padding:.35rem .7rem;font-size:.9rem;overflow-wrap:anywhere}
 .files li+li{border-top:1px solid var(--line)}
-.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin-bottom:1rem}
+.fields{display:grid;align-items:end;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin-bottom:1rem}
 label{display:block;font-weight:600;font-size:.9rem}
 label input{display:block;width:100%;margin-top:.25rem;font-weight:400;font-size:1rem}
 input{border:1px solid #a9b8b6;border-radius:7px;padding:.5rem .65rem;min-height:42px;background:#fff}
@@ -125,6 +125,7 @@ input{border:1px solid #a9b8b6;border-radius:7px;padding:.5rem .65rem;min-height
   .tiles{grid-template-columns:1fr}.board{padding:1.4rem 1.1rem}.board h1{font-size:1.9rem}
 }
 select{border:1px solid #a9b8b6;border-radius:7px;padding:.5rem .65rem;min-height:42px;background:#fff;display:block;width:100%;margin-top:.25rem;font-weight:400;font-size:1rem}
+#upform .fields{align-items:start}
 select+input{margin-top:.5rem;width:100%}
 [hidden]{display:none!important}
 .klkopf{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1.1rem}.klkopf .tabs{margin:0}

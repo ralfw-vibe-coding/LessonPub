@@ -115,7 +115,7 @@ async function detail(id, nr) {
 
 async function einstellungen() {
   const e = await api('GET', '/einstellungen'), doku = location.origin + '/api/anleitung';
-  const pin = (art, name, text) => `<section class="panel"><h2>${name}</h2><p>${text}</p><form class="pinform" data-art="${art}" data-name="${name}"><div class="fields"><label>Deine Admin-PIN<input name="alt" type="password" inputmode="numeric" autocomplete="off" required></label><label>Neue ${name} (6 bis 12 Ziffern)<input name="neu" type="password" inputmode="numeric" pattern="[0-9]{6,12}" title="6 bis 12 Ziffern" autocomplete="off" required></label></div><button class="btn main">${name} ändern</button></form></section>`;
+  const pin = (art, name, text) => `<section class="panel"><h2>${name}</h2><p>${text}</p><form class="pinform" data-art="${art}" data-name="${name}"><div class="fields"><label>Deine Admin-PIN<input name="alt" type="password" inputmode="numeric" autocomplete="off" required></label><label>Neue ${name} (6 bis 12 Ziffern)<input name="neu" type="password" inputmode="numeric" pattern="[0-9]{6,12}" title="6 bis 12 Ziffern" autocomplete="off" required></label><label>Neue ${name} wiederholen<input name="nochmal" type="password" inputmode="numeric" autocomplete="off" required></label></div><button class="btn main">${name} ändern</button></form></section>`;
   shell('einstellungen', `<h1 style="margin-bottom:1.1rem">Einstellungen</h1>
   <section class="panel"><h2>Zugang für Claude Code</h2><p>Gib Claude die Adresse der Anleitung und den API-Key. Claude liest dort selbst nach, wie das Hochladen geht.</p><div class="link" style="margin-bottom:.8rem"><code>${doku}</code>${ib('link', 'Link kopieren', `data-copy="${doku}"`)}</div><div id="key" class="link"><span>${e.erzeugt ? `API-Key erzeugt am ${new Date(e.erzeugt).toLocaleDateString('de-DE')}` : 'Noch kein API-Key erzeugt'}${e.fest ? ' (zusätzlich gilt ein fester Key aus dem Environment)' : ''}</span><button class="btn" data-do="key" data-alt="${e.erzeugt ? 1 : ''}">${e.erzeugt ? 'Neuen Key erzeugen' : 'Key erzeugen'}</button></div></section>
   ${pin('unterricht', 'Unterrichts-PIN', 'Öffnet nur die Merkliste, ohne Hochladen und Ändern. Diese PIN gibst du an der Tafel ein.')}${pin('admin', 'Admin-PIN', 'Öffnet alles. Sie muss sich von der Unterrichts-PIN unterscheiden.')}`);
@@ -291,6 +291,7 @@ document.addEventListener('submit', e => {
     catch (x) { rolle = null; b.disabled = false; $('#pin').value = ''; $('#pin').focus(); $('#lerr').innerHTML = `<div class="err">${esc(x.message)}</div>`; }
   })();
   if (t.className === 'pinform') versuche(async () => {
+    if (t.neu.value !== t.nochmal.value) { t.nochmal.value = ''; t.nochmal.focus(); throw new Error('Die beiden neuen PINs stimmen nicht überein.'); }
     await api('POST', '/einstellungen/pin', { art: t.dataset.art, adminPin: t.alt.value, neu: t.neu.value }); t.reset(); toast(t.dataset.name + ' geändert');
     if (t.dataset.art === 'admin') { rolle = null; login(); toast('Admin-PIN geändert. Bitte neu anmelden.'); }
   });
