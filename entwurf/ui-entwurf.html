@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LessonPub – UI-Entwurf</title>
+<style>
+:root{
+  --ink:#1b2a30; --muted:#5a6a70; --line:#d5dddd; --bg:#f2f5f4; --card:#fff;
+  --act:#1d5f4c; --act-dark:#154839; --soft:#e2eeea; --warn:#8a4b00; --warnbg:#fff2dc;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Avenir Next",Avenir,"Segoe UI",Roboto,sans-serif}
+h1{font-size:1.6rem;line-height:1.2;margin:0 0 .3rem}
+h2{font-size:1.1rem;margin:0 0 .7rem}
+h3{font-size:1rem;margin:0}
+p{margin:0 0 .8rem}
+a{color:var(--act)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #e09a1a;outline-offset:2px}
+.muted{color:var(--muted)} .small{font-size:.875rem}
+.num{font-variant-numeric:tabular-nums}
+
+.mock{background:var(--warnbg);color:var(--warn);font-size:.875rem;padding:.4rem 1.25rem;display:flex;gap:.3rem 1.1rem;flex-wrap:wrap}
+.mock a{color:inherit}
+header{background:var(--card);border-bottom:1px solid var(--line)}
+.bar{max-width:1120px;margin:auto;padding:.7rem 1.25rem;display:flex;align-items:center;gap:.5rem 1.4rem;flex-wrap:wrap}
+.brand{font-weight:700;font-size:1.15rem;text-decoration:none;color:var(--ink)}
+nav{display:flex;gap:.2rem;flex:1}
+nav a{padding:.45rem .7rem;border-radius:6px;text-decoration:none;color:var(--ink)}
+nav a[aria-current]{background:var(--soft);font-weight:600}
+main{max-width:1120px;margin:auto;padding:1.6rem 1.25rem 4rem}
+.btn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:.5rem .9rem;min-height:42px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;color:var(--ink);white-space:nowrap}
+.btn:hover{border-color:var(--act)}
+.btn.main{background:var(--act);border-color:var(--act);color:#fff;font-weight:600}
+.btn.main:hover{background:var(--act-dark)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.ic{width:22px;height:22px;flex:none}
+.ib{width:42px;height:42px;display:inline-grid;place-items:center;border:1px solid transparent;border-radius:7px;background:none;color:var(--muted);flex:none}
+.ib:hover{background:var(--soft);color:var(--act)}
+.ib.main{background:var(--act);color:#fff}.ib.main:hover{background:var(--act-dark);color:#fff}
+.ib.mark[aria-pressed=true]{background:var(--soft);border-color:var(--act);color:var(--act)}
+.les-item{padding:.25rem 0}
+.acts.tight{gap:.15rem;flex-wrap:nowrap}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:1.1rem 1.2rem;margin-bottom:1.4rem}
+
+/* Fachfarbe: kleine Marke, immer zusammen mit dem Fachnamen */
+.fach{display:inline-flex;align-items:center;gap:.45rem}
+.fach::before{content:"";width:.7rem;height:.7rem;border-radius:3px;background:var(--f,#77848a);flex:none}
+
+.rows{list-style:none;margin:0;padding:0}
+.rows>li{border-top:1px solid var(--line)}
+.rows>li:first-child{border-top:0}
+.item{display:flex;align-items:center;gap:.6rem}.item>a{flex:1;min-width:0}
+.row{display:grid;grid-template-columns:4.6rem 9.5rem 1fr auto;gap:.2rem 1rem;align-items:center;padding:.65rem .3rem;text-decoration:none;color:inherit}
+.row:hover{background:var(--soft)}
+.row b{font-weight:600}
+.tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1.1rem}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:7px;padding:.45rem .95rem;min-height:42px;font-weight:600}
+.tabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1.2rem 1.8rem}
+.cols section>h3{padding-bottom:.45rem;border-bottom:2px solid var(--f)}
+.les{display:grid;grid-template-columns:5.6rem 1fr;gap:.7rem;padding:.55rem .2rem;text-decoration:none;color:inherit}
+.les:hover{background:var(--soft)}
+
+.calhead{display:flex;align-items:center;gap:.5rem;margin-bottom:1rem;flex-wrap:wrap}
+.calhead h1{margin:0;min-width:13rem}
+.cal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.cal>div{background:#fff;min-height:104px;padding:.45rem}
+.cal>.wd{min-height:0;font-weight:600;font-size:.875rem;background:var(--bg)}
+.cal>.out{background:#f8faf9}.cal>.out .dn{color:#98a4a8}
+.cal>.today{box-shadow:inset 0 0 0 2px var(--act)}
+.dn{font-size:.875rem}
+.ev{display:block;margin-top:.3rem;padding:.25rem .4rem;border-left:4px solid var(--f);background:var(--bg);border-radius:0 5px 5px 0;font-size:.85rem;text-decoration:none;color:var(--ink);overflow-wrap:anywhere}
+.ev:hover{background:var(--soft)}
+
+.detail{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:1.4rem;align-items:start}
+.head{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1.2rem}
+.acts{display:flex;gap:.5rem;flex-wrap:wrap;align-items:flex-start}
+.art{display:flex;align-items:center;gap:.6rem 1rem;padding:.8rem 0;flex-wrap:wrap}
+.art>div:first-child{flex:1 1 220px;overflow-wrap:anywhere}
+.link{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+code{font:0.875rem ui-monospace,Menlo,monospace;background:var(--bg);padding:.4rem .55rem;border-radius:6px;overflow-wrap:anywhere}
+.vers button{width:100%;text-align:left;border:1px solid transparent;background:none;border-radius:7px;padding:.55rem .65rem}
+.vers button:hover{background:var(--soft)}
+.vers button[aria-pressed=true]{border-color:var(--act);background:var(--soft)}
+.note{background:var(--warnbg);color:var(--warn);padding:.65rem .85rem;border-radius:7px;margin-bottom:1rem}
+.info{background:var(--soft);padding:.65rem .85rem;border-radius:7px;margin-bottom:1rem}
+
+dialog{border:0;border-radius:12px;padding:1.4rem;width:min(620px,calc(100vw - 2rem));color:var(--ink);max-height:calc(100vh - 2rem);overflow:auto}
+dialog h1{margin-bottom:.9rem}
+dialog::backdrop{background:rgba(20,35,35,.5)}
+.drop{border:2px dashed #9db3ad;border-radius:10px;padding:1.4rem;text-align:center;background:var(--bg);margin-bottom:1rem}
+.drop.over{border-color:var(--act);background:var(--soft)}
+.drop .acts{justify-content:center;margin-top:.7rem}
+.files{list-style:none;margin:0 0 1rem;padding:0;max-height:150px;overflow:auto;border:1px solid var(--line);border-radius:7px}
+.files li{display:flex;justify-content:space-between;gap:1rem;padding:.35rem .7rem;font-size:.9rem;overflow-wrap:anywhere}
+.files li+li{border-top:1px solid var(--line)}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin-bottom:1rem}
+label{display:block;font-weight:600;font-size:.9rem}
+label input{display:block;width:100%;margin-top:.25rem;font-weight:400;font-size:1rem}
+input{border:1px solid #a9b8b6;border-radius:7px;padding:.5rem .65rem;min-height:42px;background:#fff}
+.check{display:flex;align-items:center;gap:.6rem}.check input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--act)}
+.wide{grid-column:1/-1}
+.end{display:flex;justify-content:flex-end;gap:.6rem;flex-wrap:wrap}
+.qr{display:block;width:230px;height:230px;margin:1rem auto}
+.login{max-width:330px;margin:12vh auto;text-align:center}
+.login input{width:100%;text-align:center;font-size:1.6rem;letter-spacing:.4em;margin-bottom:.8rem}
+.login .btn{width:100%}
+.toast{position:fixed;inset:auto 0 1.4rem;margin:0 auto;border:0;width:fit-content;max-width:calc(100vw - 2rem);background:var(--ink);color:#fff;padding:.65rem 1.1rem;border-radius:8px}
+
+/* Tafel: große Ziele, aus der Entfernung lesbar */
+.board{max-width:1280px;margin:auto;padding:2.2rem 2rem 4rem;font-size:1.3rem}
+.board h1{font-size:2.5rem}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:1.2rem;margin:1.6rem 0}
+.tile{background:#fff;border:1px solid var(--line);border-top:10px solid var(--f,var(--act));border-radius:12px;padding:1.4rem;min-height:170px;text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:.35rem;text-align:left;font-size:inherit}
+.tile:hover{border-color:var(--f,var(--act))}
+.tilebox{position:relative;display:grid}.tilebox .ib{position:absolute;right:.7rem;bottom:.7rem;width:60px;height:60px;background:var(--bg);color:var(--ink)}
+.board .ic{width:30px;height:30px}.board .ib{width:60px;height:60px}
+.bhead{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
+.pick{list-style:none;margin:1.4rem 0 0;padding:0;display:grid;gap:.8rem}
+.pick a{display:grid;grid-template-columns:8.5rem 6rem 12rem 1fr;gap:.2rem 1.2rem;align-items:center;min-height:88px;padding:.9rem 1.4rem;background:#fff;border:1px solid var(--line);border-left:12px solid var(--f);border-radius:10px;text-decoration:none;color:inherit}
+.pick a:hover{border-color:var(--f)}
+.pick b{font-size:1.5rem;line-height:1.25}
+.tile b{font-size:1.7rem;line-height:1.2}
+.board .btn{font-size:1.1rem;min-height:56px;padding:.7rem 1.3rem}
+@media(max-width:760px){
+  .detail{grid-template-columns:1fr}.fields{grid-template-columns:1fr}
+  .row{grid-template-columns:4.6rem 1fr}
+  .row>:nth-child(n+3){grid-column:1/-1}
+  .cal{grid-template-columns:1fr}.cal>.wd,.cal>.empty{display:none}.cal>div{min-height:0}
+  .pick a{grid-template-columns:1fr 1fr}.pick a>:nth-child(n+3){grid-column:1/-1}.item{flex-wrap:wrap}.item>a{flex-basis:100%}.les-item{flex-wrap:nowrap}.les-item>a{flex-basis:0}
+  .tiles{grid-template-columns:1fr}.board{padding:1.4rem 1.1rem}.board h1{font-size:1.9rem}
+}
+</style>
+</head>
+<body>
+<div class="mock"><span>Entwurf mit Beispieldaten, „heute“ ist Mo, 4.1.2027.</span><a href="#/login">Anmeldung</a><a href="#/">Admin</a><a href="#/unterrichtsansicht">Unterrichtsansicht (Tafel)</a></div>
+<div id="app"></div>
+<dialog id="dlg" aria-labelledby="dlgt"></dialog>
+<div class="toast" id="toast" role="status" popover="manual"></div>
+
+<script>
+const HOST='lessonpub.netlify.app', TODAY='2027-01-04';
+const FARBEN={Mathe:'#2468b4',Deutsch:'#c73a35',Sachunterricht:'#2f8a4b',Musik:'#8a4fa8',Kunst:'#d07a12'};
+const F=(...a)=>a.map(([p,s])=>({p,s}));
+const V=(n,at,files,note='')=>({n,at,files,note});
+const std=(pdf,app)=>F(['praesentation.html',84000],[pdf,412000],[app+'/index.html',22000],[app+'/app.js',31000],[app+'/bild.png',96000]);
+let lessons=[
+ {id:1,k:'1b-26',f:'Mathe',d:'2027-01-04',t:'Zahlen bis 20: Nachbarn finden',c:'k7x3',v:[V(3,'2027-01-03T18:42',std('uebungsblatt-nachbarzahlen.pdf','zahlen-uebung'),'Aufgabe 4 leichter'),V(2,'2027-01-03T15:10',std('uebungsblatt-nachbarzahlen.pdf','zahlen-uebung')),V(1,'2027-01-02T11:05',F(['praesentation.html',79000],['uebungsblatt-nachbarzahlen.pdf',405000]))]},
+ {id:2,k:'1b-26',f:'Deutsch',d:'2027-01-04',t:'Der Buchstabe Sch',c:'m2pd',v:[V(1,'2027-01-03T16:20',std('schreibblatt-sch.pdf','laute-hoeren'))]},
+ {id:3,k:'3a-26',f:'Sachunterricht',d:'2027-01-04',t:'Tiere im Winter',c:'w9ft',v:[V(2,'2027-01-02T17:31',std('steckbrief-igel.pdf','winterquiz')),V(1,'2027-01-02T10:12',F(['praesentation.html',120000]))]},
+ {id:4,k:'1b-26',f:'Mathe',d:'2027-01-06',t:'Plusaufgaben mit Zehnerübergang',c:'r4hz',v:[V(1,'2027-01-03T19:05',std('plus-bis-20.pdf','rechen-trainer'))]},
+ {id:5,k:'3a-26',f:'Deutsch',d:'2027-01-07',t:'Wörtliche Rede',c:'b6nq',v:[V(1,'2027-01-02T20:14',std('woertliche-rede.pdf','satzzeichen-setzen'))]},
+ {id:6,k:'1b-26',f:'Musik',d:'2026-12-17',t:'Winterlieder mit Klanghölzern',c:'t8cv',v:[V(1,'2026-12-16T18:00',F(['liedtexte.html',18000],['liedblatt.pdf',230000]))]},
+ {id:7,k:'1b-26',f:'Mathe',d:'2026-12-15',t:'Formen im Advent',c:'g3sy',v:[V(1,'2026-12-14T19:30',F(['praesentation.html',66000],['formen-ausschneiden.pdf',310000]))]},
+ {id:8,k:'3a-26',f:'Sachunterricht',d:'2026-12-11',t:'Strom und Stromkreise',c:'h5jk',v:[V(1,'2026-12-10T17:45',std('stromkreis.pdf','stromkreis-bauen'))]},
+ {id:9,k:'1b-26',f:'Deutsch',d:'2026-12-10',t:'Der Buchstabe W',c:'p7wa',v:[V(1,'2026-12-09T16:00',F(['praesentation.html',54000],['schreibblatt-w.pdf',280000]))]}
+];
+/* Lucide-Icons, ISC-Lizenz, lucide.dev */
+const ICONS={"qr-code": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><rect width=\"5\" height=\"5\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"5\" height=\"5\" x=\"16\" y=\"3\" rx=\"1\"/><rect width=\"5\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\"/><path d=\"M21 16h-3a2 2 0 0 0-2 2v3m5 0v.01M12 7v3a2 2 0 0 1-2 2H7m-4 0h.01M12 3h.01M12 16v.01M16 12h1m4 0v.01M12 21v-1\"/><\/g>", "link": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/><\/g>", "external-link": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M15 3h6v6m-11 5L21 3m-3 10v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/>", "download": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M12 15V3m9 12v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10l5 5l5-5\"/><\/g>", "eye": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M2.062 12.348a1 1 0 0 1 0-.696a10.75 10.75 0 0 1 19.876 0a1 1 0 0 1 0 .696a10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><\/g>", "upload": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M12 3v12m5-7l-5-5l-5 5m14 7v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/>", "chevron-left": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"m15 18l-6-6l6-6\"/>", "chevron-right": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"m9 18l6-6l-6-6\"/>", "calendar-check": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M8 2v4m8-4v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18M9 16l2 2l4-4\"/><\/g>", "calendar-days": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M8 2v4m8-4v4\"/><rect width=\"18\" height=\"18\" x=\"3\" y=\"4\" rx=\"2\"/><path d=\"M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01\"/><\/g>", "layout-list": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/><path d=\"M14 4h7m-7 5h7m-7 6h7m-7 5h7\"/><\/g>", "settings": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0a2.34 2.34 0 0 0 3.319 1.915a2.34 2.34 0 0 1 2.33 4.033a2.34 2.34 0 0 0 0 3.831a2.34 2.34 0 0 1-2.33 4.033a2.34 2.34 0 0 0-3.319 1.915a2.34 2.34 0 0 1-4.659 0a2.34 2.34 0 0 0-3.32-1.915a2.34 2.34 0 0 1-2.33-4.033a2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/><\/g>", "presentation": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M2 3h20m-1 0v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3m4 18l5-5l5 5\"/>", "x": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M18 6L6 18M6 6l12 12\"/>", "file-text": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5M10 9H8m8 4H8m8 4H8\"/><\/g>", "app-window": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><rect width=\"20\" height=\"16\" x=\"2\" y=\"4\" rx=\"2\"/><path d=\"M10 4v4M2 8h20M6 4v4\"/><\/g>", "globe": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 2a14.5 14.5 0 0 0 0 20a14.5 14.5 0 0 0 0-20M2 12h20\"/><\/g>", "folder-archive": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><circle cx=\"15\" cy=\"19\" r=\"2\"/><path d=\"M20.9 19.8A2 2 0 0 0 22 18V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h5.1m5.9-9v-1m0 7v-2\"/><\/g>", "log-out": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"m16 17l5-5l-5-5m5 5H9m0 9H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4\"/>", "refresh-cw": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M3 12a9 9 0 0 1 9-9a9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5m5 4a9 9 0 0 1-9 9a9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/><\/g>", "files": "<g fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"><path d=\"M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8\"/><path d=\"M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706zM5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1\"/><\/g>", "folder": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\"/>", "arrow-left": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"m12 19l-7-7l7-7m7 7H5\"/>", "monitor-off": "<path fill=\"none\" stroke=\"currentColor\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M12 17v4m5-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 1.184-1.826M2 2l20 20M8 21h8M8.656 3H20a2 2 0 0 1 2 2v10a2 2 0 0 1-.293 1.042\"/>"};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
+/* Icon-Knopf: Beschriftung als Tooltip und für Vorleseprogramme */
+const ib=(icon,label,attrs='',cls='')=>`<button type="button" class="ib ${cls}" title="${esc(label)}" aria-label="${esc(label)}" ${attrs}>${ic(icon)}</button>`;
+const il=(icon,label,href)=>`<a class="ib" title="${esc(label)}" aria-label="${esc(label)}" href="${href}">${ic(icon)}</a>`;
+const markBtn=l=>ib('presentation',l.m?'Aus der Unterrichtsansicht nehmen':'In der Unterrichtsansicht zeigen',`data-mark="${l.id}" aria-pressed="${!!l.m}"`,'mark');
+const acts=l=>`<div class="acts tight">${markBtn(l)}${il('external-link','Unterrichtsseite öffnen','#/stunde/'+l.id)}${ib('upload','Neue Version hochladen',`data-do="upload" data-id="${l.id}"`)}</div>`;
+[1,2,3,7].forEach(i=>lessons.find(l=>l.id===i).m=true);
+let klasse='1b-26', month='2027-01', ver={}, up=null;
+const $=s=>document.querySelector(s), app=$('#app'), dlg=$('#dlg');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const slug=s=>s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/ß/g,'ss').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const D=d=>new Date(d.slice(0,10)+'T12:00:00Z');
+const iso=d=>d.toISOString().slice(0,10);
+const fmt=(d,o)=>D(d).toLocaleDateString('de-DE',{timeZone:'UTC',...o});
+const tag=d=>fmt(d,{weekday:'short',day:'numeric',month:'numeric'});
+const lang=d=>fmt(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const zeit=a=>fmt(a,{day:'numeric',month:'numeric'})+', '+a.slice(11)+' Uhr';
+const size=b=>b>=1e6?(b/1e6).toFixed(1).replace('.',',')+' MB':Math.max(1,Math.round(b/1000))+' KB';
+const col=f=>`style="--f:${FARBEN[f]||'#77848a'}"`;
+const fach=f=>`<span class="fach" ${col(f)}>${esc(f)}</span>`;
+const url=(l,v)=>`${HOST}/${slug(l.k)}/${slug(l.f)}/${l.d}-${l.c}/${v?'v'+v+'/':''}`;
+const klassen=()=>[...new Set(lessons.map(l=>l.k))].sort();
+const uniqF=a=>[...new Set(a.map(l=>l.f))].sort();
+function toast(t){const e=$('#toast');e.textContent=t;if(e.matches(':popover-open'))e.hidePopover();e.showPopover();clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidePopover(),2600)}
+function copy(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Kopiert'),()=>toast('Kopieren nicht möglich. Bitte markieren und kopieren.'))}
+
+/* Die fertige App nimmt bei HTML den Seitentitel, sonst den Dateinamen */
+const TITEL={'praesentation.html':'Präsentation','zahlen-uebung':'Zahlen-Übung','uebungsblatt-nachbarzahlen.pdf':'Übungsblatt Nachbarzahlen','laute-hoeren':'Laute hören','woertliche-rede.pdf':'Wörtliche Rede','schreibblatt-sch.pdf':'Schreibblatt Sch','schreibblatt-w.pdf':'Schreibblatt W','steckbrief-igel.pdf':'Steckbrief Igel','rechen-trainer':'Rechentrainer'};
+/* Aus Dateien werden Materialien: HTML-Seiten, PDFs und Ordner mit index.html */
+function materialien(files){
+  const apps=files.filter(f=>/^[^/]+\/index\.html$/i.test(f.p)).map(f=>f.p.split('/')[0]), out=[];
+  const name=s=>{if(TITEL[s])return TITEL[s];s=s.replace(/\.[^.]+$/,'').replace(/[-_]+/g,' ');return s[0].toUpperCase()+s.slice(1)};
+  apps.forEach(a=>out.push({n:name(a),art:'App',p:a+'/'}));
+  files.forEach(f=>{ if(apps.includes(f.p.split('/')[0]))return;
+    if(/\.html?$/i.test(f.p))out.push({n:name(f.p.split('/').pop()),art:'Webseite',p:f.p});
+    else if(/\.pdf$/i.test(f.p))out.push({n:name(f.p.split('/').pop()),art:'PDF',p:f.p,s:f.s}); });
+  const r={Webseite:0,App:1,PDF:2}; return out.sort((a,b)=>r[a.art]-r[b.art]);
+}
+function shell(active,html){
+  const n=(h,t,k,i)=>`<a href="#/${h}" ${active===k?'aria-current="page"':''}>${t}</a>`;
+  app.innerHTML=`<header><div class="bar"><a class="brand" href="#/">LessonPub</a><nav aria-label="Hauptmenü">${n('','Übersicht','o')}${n('kalender','Kalender','k')}${n('markiert','Markiert ('+lessons.filter(l=>l.m).length+')','m')}</nav><div class="acts tight">${ib('upload','Unterricht hochladen','data-do="upload"','main')}${il('settings','Einstellungen','#/einstellungen')}${il('log-out','Abmelden','#/login')}</div></div></header><main>${html}</main>`;
+}
+function rowItem(l){
+  return `<li class="item"><a class="row" href="#/unterricht/${l.id}"><b>${esc(l.k)}</b>${fach(l.f)}<span>${esc(l.t)}<br><span class="muted small">Unterricht am ${tag(l.d)}</span></span><span class="muted small num">Version ${l.v[0].n}, ${zeit(l.v[0].at)}</span></a>${acts(l)}</li>`;
+}
+function overview(){
+  const neu=[...lessons].sort((a,b)=>b.v[0].at.localeCompare(a.v[0].at)).slice(0,5);
+  const mine=lessons.filter(l=>l.k===klasse).sort((a,b)=>b.d.localeCompare(a.d));
+  shell('o',`<section class="panel"><h2>Zuletzt hochgeladen</h2><ul class="rows">${neu.map(rowItem).join('')}</ul></section>
+  <section class="panel"><h2>Klassen</h2><div class="tabs">${klassen().map(k=>`<button data-klasse="${esc(k)}" aria-pressed="${k===klasse}">${esc(k)}</button>`).join('')}</div>
+  <div class="cols">${uniqF(mine).map(f=>`<section ${col(f)}><h3>${esc(f)}</h3><ul class="rows">${mine.filter(l=>l.f===f).map(l=>`<li class="item les-item"><a class="les" href="#/unterricht/${l.id}"><span class="num">${tag(l.d)}</span><span>${esc(l.t)}</span></a>${markBtn(l)}</li>`).join('')}</ul></section>`).join('')}</div></section>
+  <p class="muted small">Dateien, Ordner oder ZIP lassen sich überall auf dieser Seite ablegen.</p>`);
+}
+const marked=()=>lessons.filter(l=>l.m).sort((a,b)=>b.d.localeCompare(a.d)||a.k.localeCompare(b.k)||a.f.localeCompare(b.f));
+function markedPage(){
+  const ls=marked();
+  shell('m',`<div class="head"><div><h1>Markiert für die Unterrichtsansicht</h1><p class="muted">Nur diese Stunden sind an der Tafel zu sehen.</p></div><div class="acts tight">${il('eye','Unterrichtsansicht öffnen','#/unterrichtsansicht')}${ls.length?ib('monitor-off','Alle Markierungen entfernen','data-do="unmark"'):''}</div></div><section class="panel">${ls.length?`<ul class="rows">${ls.map(rowItem).join('')}</ul>`:`<p style="margin:0">Noch nichts markiert. Tippe in der Übersicht bei einer Stunde auf das Tafel-Symbol.</p>`}</section>`);
+}
+function calendar(){
+  const first=D(month+'-01'), start=new Date(first); start.setUTCDate(1-((first.getUTCDay()+6)%7));
+  let cells=''; const x=new Date(start);
+  while(iso(x).slice(0,7)<=month){
+    let wk='',has=false;
+    for(let i=0;i<7;i++){ const d=iso(x), inM=d.slice(0,7)===month;
+      if(i<5){ has=has||inM; const ls=lessons.filter(l=>l.d===d);
+        wk+=`<div class="${inM?'':'out '}${d===TODAY?'today ':''}${ls.length?'':'empty'}"><span class="dn num">${fmt(d,{day:'numeric',month:'numeric'})}${d===TODAY?' heute':''}</span>${ls.map(l=>`<a class="ev" ${col(l.f)} href="#/unterricht/${l.id}"><b>${esc(l.k)}</b> ${esc(l.f)}</a>`).join('')}</div>`; }
+      x.setUTCDate(x.getUTCDate()+1); }
+    if(has)cells+=wk;
+  }
+  shell('k',`<div class="calhead"><h1>${fmt(month+'-01',{month:'long',year:'numeric'})}</h1>${ib('chevron-left','Vorheriger Monat','data-month="-1"')}${ib('calendar-check','Zu heute','data-month="0"')}${ib('chevron-right','Nächster Monat','data-month="1"')}</div><div class="cal">${['Mo','Di','Mi','Do','Fr'].map(d=>`<div class="wd">${d}</div>`).join('')}${cells}</div>`);
+}
+function detail(id){
+  const l=lessons.find(l=>l.id==id); if(!l){location.hash='#/';return}
+  const cur=l.v[0], v=l.v.find(x=>x.n===ver[id])||cur, old=v!==cur, u=url(l,old?v.n:0), m=materialien(v.files);
+  shell('',`<div class="head"><div><h1>${esc(l.t)}</h1><p class="muted">Klasse ${esc(l.k)}, ${esc(l.f)}, ${lang(l.d)}</p></div>${acts(l)}</div>
+  ${old?`<div class="note">Du siehst Version ${v.n}. Die Links hier führen fest zu dieser Version. Aktuell ist Version ${cur.n}.</div>`:''}
+  <div class="detail"><div><section class="panel"><h2>Materialien</h2>${m.length?`<ul class="rows">${m.map(a=>`<li class="art"><div><b>${esc(a.n)}</b><br><span class="muted small">${a.art}${a.s?', '+size(a.s):''}</span></div><div class="acts tight">${ib('qr-code','QR-Code zeigen',`data-qr="${esc(u+a.p)}" data-name="${esc(a.n)}"`)}${ib('link','Link kopieren',`data-copy="https://${esc(u+a.p)}"`)}${a.art==='PDF'?ib('download','PDF herunterladen','data-fake="Hier wird das PDF heruntergeladen."')+ib('eye','PDF anzeigen','data-fake="Hier öffnet sich das PDF im Browser."'):ib('external-link','Öffnen','data-fake="Hier öffnet sich das Material in einem neuen Tab."')}</div></li>`).join('')}</ul>`:'<p>In diesem Paket ist keine HTML-Seite und kein PDF.</p>'}</section>
+  <section class="panel"><h2>Link zur ganzen Stunde</h2><div class="link"><code>${esc(u)}</code>${ib('link','Link kopieren',`data-copy="https://${esc(u)}"`)}${ib('qr-code','QR-Code zeigen',`data-qr="${esc(u)}" data-name="${esc(l.t)}"`)}</div></section>
+  <details class="panel"><summary>Alle ${v.files.length} Dateien dieser Version</summary><ul class="files" style="margin-top:.8rem">${v.files.map(f=>`<li><span>${esc(f.p)}</span><span class="muted num">${size(f.s)}</span></li>`).join('')}</ul>${ib('folder-archive','Als ZIP herunterladen','data-fake="Hier wird das ganze Paket als ZIP heruntergeladen."')}</details></div>
+  <aside class="panel vers"><h2>Versionen</h2><ul class="rows" style="display:grid;gap:.3rem">${l.v.map(x=>`<li style="border:0"><button data-ver="${x.n}" data-id="${l.id}" aria-pressed="${x===v}"><b>Version ${x.n}</b>${x===cur?' (aktuell)':''}<br><span class="muted small num">${zeit(x.at)}</span>${x.note?`<br><span class="small">${esc(x.note)}</span>`:''}</button></li>`).join('')}</ul></aside></div>`);
+}
+function settings(){
+  shell('e',`<h1 style="margin-bottom:1.1rem">Einstellungen</h1>
+  <section class="panel"><h2>Zugang für Claude Code</h2><p>Gib Claude die Adresse der Anleitung und den API-Key. Claude liest dort selbst nach, wie das Hochladen geht.</p><div class="link" style="margin-bottom:.8rem"><code>${HOST}/api/anleitung</code>${ib('link','Link kopieren',`data-copy="https://${HOST}/api/anleitung"`)}</div><div id="key" class="link"><span>API-Key vom 2.1.2027, zuletzt benutzt am 3.1.2027</span><button class="btn" data-do="key">Neuen Key erzeugen</button></div></section>
+  <section class="panel"><h2>Unterrichts-PIN</h2><p>Öffnet nur die Liste der markierten Stunden, ohne Hochladen und Ändern. Diese PIN gibst du an der Tafel ein.</p><form class="pinform" data-name="Unterrichts-PIN"><div class="fields"><label>Deine Admin-PIN<input type="password" inputmode="numeric" autocomplete="off" required></label><label>Neue Unterrichts-PIN (mindestens 6 Ziffern)<input type="password" inputmode="numeric" pattern="[0-9]{6,}" title="Mindestens 6 Ziffern" autocomplete="off" required></label></div><button class="btn main">Unterrichts-PIN ändern</button></form></section>
+  <section class="panel"><h2>Admin-PIN</h2><p>Öffnet alles. Sie muss sich von der Unterrichts-PIN unterscheiden.</p><form class="pinform" data-name="Admin-PIN"><div class="fields"><label>Deine Admin-PIN<input type="password" inputmode="numeric" autocomplete="off" required></label><label>Neue Admin-PIN (mindestens 6 Ziffern)<input type="password" inputmode="numeric" pattern="[0-9]{6,}" title="Mindestens 6 Ziffern" autocomplete="off" required></label></div><button class="btn main">Admin-PIN ändern</button></form></section>`);
+}
+function login(){
+  app.innerHTML=`<main><form class="login panel" id="login"><h1>LessonPub</h1><p><label for="pin">PIN eingeben</label></p><input id="pin" type="password" inputmode="numeric" autocomplete="off" required><button class="btn main">Anmelden</button><p class="muted small" style="margin:.9rem 0 0">Im Entwurf: 111111 öffnet den Admin-Modus, 222222 die Unterrichtsansicht.</p></form></main>`;$('#pin').focus();
+}
+function board(){
+  const ls=marked();
+  app.innerHTML=`<main class="board"><div class="bhead"><h1>Unterricht</h1>${il('log-out','Abmelden','#/login')}</div>${ls.length?`<ul class="pick">${ls.map(l=>`<li><a ${col(l.f)} href="#/stunde/${l.id}"><span class="num">${l.d===TODAY?'Heute':tag(l.d)}</span><span>${esc(l.k)}</span><span>${esc(l.f)}</span><b>${esc(l.t)}</b></a></li>`).join('')}</ul>`:'<p>Es sind keine Stunden markiert.</p>'}</main>`;
+}
+function lesson(id){
+  const l=lessons.find(l=>l.id==id); if(!l){location.hash='#/unterrichtsansicht';return}
+  const u=url(l), I={PDF:'file-text',App:'app-window',Webseite:'globe'};
+  app.innerHTML=`<main class="board"><div class="bhead"><div><h1>${esc(l.t)}</h1><p class="muted">${esc(l.k)}, ${esc(l.f)}, ${lang(l.d)}</p></div><div class="acts tight">${il('arrow-left','Zurück zur Liste','#/unterrichtsansicht')}${ib('qr-code','QR-Code zeigen',`data-qr="${esc(u)}" data-name="${esc(l.t)}"`)}</div></div><div class="tiles">${materialien(l.v[0].files).map(a=>`<div class="tilebox"><button class="tile" ${col(l.f)} data-fake="${a.art==='PDF'?'Hier öffnet sich das PDF im Browser.':'Hier öffnet sich das Material.'}">${ic(I[a.art])}<b>${esc(a.n)}</b><span class="muted">${a.art}</span></button>${a.art==='PDF'?ib('download','PDF herunterladen','data-fake="Hier wird das PDF heruntergeladen."'):''}</div>`).join('')}</div></main>`;
+}
+function route(){
+  if(dlg.open)dlg.close();
+  const [a,b]=location.hash.replace(/^#\/?/,'').split('/');
+  ({'':overview,kalender:calendar,unterricht:()=>detail(b),einstellungen:settings,login,markiert:markedPage,unterrichtsansicht:board,stunde:()=>lesson(b)}[a]||overview)(); scrollTo(0,0);
+}
+
+/* Upload */
+function openUpload(id){
+  const l=lessons.find(l=>l.id==id);
+  up={files:[],zip:false,k:l?l.k:klasse,f:l?l.f:'',d:l?l.d:TODAY,t:l?l.t:''};
+  dlg.innerHTML=`<h1 id="dlgt">Unterricht hochladen</h1><div class="drop" id="drop"><b>Dateien, Ordner oder ZIP hierher ziehen</b><div class="acts"><button type="button" class="btn" data-do="pickf">Dateien oder ZIP wählen</button><button type="button" class="btn" data-do="pickd">Ordner wählen</button></div><input type="file" id="pf" multiple hidden><input type="file" id="pd" webkitdirectory hidden></div><div id="flist"></div>
+  <form id="upform"><div class="fields"><label>Klasse<input id="uk" list="lk" required placeholder="1b-26" value="${esc(up.k)}"></label><label>Fach<input id="uf" list="lf" required value="${esc(up.f)}"></label><label>Datum<input id="ud" type="date" required value="${up.d}"></label><label class="wide">Thema<input id="ut" required value="${esc(up.t)}"></label><label class="wide">Was ist neu? (freiwillig)<input id="un"></label><label class="wide check"><input type="checkbox" id="um" ${l&&l.m?'checked':''}> In der Unterrichtsansicht zeigen</label></div>
+  <datalist id="lk">${klassen().map(k=>`<option value="${esc(k)}">`).join('')}</datalist><datalist id="lf">${Object.keys(FARBEN).map(k=>`<option value="${k}">`).join('')}</datalist>
+  <div id="hint" aria-live="polite"></div><div class="end"><button type="button" class="btn" data-do="close">Abbrechen</button><button class="btn main" id="go">Hochladen</button></div></form>`;
+  if(!dlg.open)dlg.showModal(); refresh();
+}
+const match=()=>lessons.find(l=>slug(l.k)===slug($('#uk').value)&&slug(l.f)===slug($('#uf').value)&&l.d===$('#ud').value);
+function refresh(){
+  const m=match(); if((m&&m.id)!==up.mid){up.mid=m&&m.id;if(m)$('#um').checked=!!m.m}
+  const n=m?m.v[0].n+1:1, fs=up.files;
+  $('#flist').innerHTML=fs.length?`<p class="small"><b>${fs.length} ${fs.length===1?'Datei':'Dateien'}</b>, zusammen ${size(fs.reduce((s,f)=>s+f.s,0))}${up.zip?'. Die fertige App entpackt das ZIP, der Entwurf nicht.':''}</p><ul class="files">${fs.map(f=>`<li><span>${esc(f.p)}</span><span class="muted num">${size(f.s)}</span></li>`).join('')}</ul>`:'';
+  $('#hint').innerHTML=m?`<div class="info">Diesen Unterricht gibt es schon. Es entsteht <b>Version ${n}</b> mit genau den Dateien von oben. Die Links bleiben gleich.</div>`:'';
+  $('#go').disabled=!fs.length; $('#go').textContent=m?`Version ${n} hochladen`:'Hochladen';
+}
+function setFiles(list){
+  list=list.filter(f=>!/(^|\/)(\.|__MACOSX)/.test(f.p)); if(!list.length){toast('Darin sind keine Dateien.');return}
+  const root=list[0].p.split('/')[0]+'/';
+  if(list.every(f=>f.p.startsWith(root)))list=list.map(f=>({...f,p:f.p.slice(root.length)}));
+  up.files=list; up.zip=list.some(f=>/\.zip$/i.test(f.p)); refresh();
+}
+async function readDrop(dt){
+  const out=[], es=[...dt.items].map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);
+  async function walk(e,base){
+    if(e.isFile){const f=await new Promise((a,b)=>e.file(a,b));out.push({p:base+e.name,s:f.size})}
+    else{const r=e.createReader();for(;;){const c=await new Promise((a,b)=>r.readEntries(a,b));if(!c.length)break;for(const x of c)await walk(x,base+e.name+'/')}}
+  }
+  for(const e of es)await walk(e,''); return out;
+}
+const inApp=()=>!/^#\/(login|unterrichtsansicht|stunde)/.test(location.hash);
+addEventListener('dragover',e=>{e.preventDefault();$('#drop')?.classList.add('over')});
+addEventListener('dragleave',()=>$('#drop')?.classList.remove('over'));
+addEventListener('drop',async e=>{e.preventDefault();$('#drop')?.classList.remove('over');if(!inApp()||!e.dataTransfer.files.length)return;
+  const files=readDrop(e.dataTransfer); if(!(dlg.open&&$('#upform')))openUpload(location.hash.split('/unterricht/')[1]);
+  try{setFiles(await files)}catch{toast('Die Dateien ließen sich nicht lesen.')}});
+dlg.addEventListener('change',e=>{if(e.target.id==='pf'||e.target.id==='pd')setFiles([...e.target.files].map(f=>({p:f.webkitRelativePath||f.name,s:f.size})))});
+dlg.addEventListener('input',e=>{if(['uk','uf','ud'].includes(e.target.id))refresh()});
+
+/* Muster statt echtem QR-Code */
+function qr(text){
+  let h=7;const N=25;let s='';for(const c of text)h=(h*31+c.charCodeAt(0))>>>0;
+  const eye=(x,y)=>[[0,0],[N-7,0],[0,N-7]].some(([a,b])=>x>=a-1&&x<=a+7&&y>=b-1&&y<=b+7);
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){h=(h*1103515245+12345)>>>0;if(!eye(x,y)&&(h>>>16)&1)s+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}
+  for(const [a,b] of [[0,0],[N-7,0],[0,N-7]])s+=`<path fill-rule="evenodd" d="M${a} ${b}h7v7h-7zM${a+1} ${b+1}v5h5v-5zM${a+2} ${b+2}h3v3h-3z"/>`;
+  return `<svg class="qr" viewBox="-1 -1 27 27" shape-rendering="crispEdges" role="img" aria-label="Muster eines QR-Codes">${s}</svg>`;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.klasse){klasse=d.klasse;const y=scrollY;overview();scrollTo(0,y)}
+  if(d.month){if(d.month==='0')month=TODAY.slice(0,7);else{const x=D(month+'-01');x.setUTCMonth(x.getUTCMonth()+ +d.month);month=iso(x).slice(0,7)}calendar()}
+  if(d.ver){ver[d.id]=+d.ver;detail(d.id)}
+  if(d.copy)copy(d.copy);
+  if(d.fake)toast(d.fake);
+  if(d.qr){dlg.innerHTML=`<h1 id="dlgt">${esc(d.name)}</h1>${qr(d.qr)}<p style="text-align:center"><code>${esc(d.qr)}</code></p><p class="muted small" style="text-align:center">Im Entwurf nur ein Muster, nicht scannbar.</p><div class="end">${inApp()?'<button class="btn" data-fake="Hier wird der QR-Code als Bild gespeichert, zum Einfügen ins Arbeitsblatt.">Als Bild speichern</button>':''}<button class="btn main" data-do="close">Schließen</button></div>`;dlg.showModal()}
+  if(d.do==='upload')openUpload(d.id);
+  if(d.do==='close')dlg.close();
+  if(d.do==='pickf')$('#pf').click();
+  if(d.do==='pickd')$('#pd').click();
+  if(d.mark){const l=lessons.find(l=>l.id==d.mark);l.m=!l.m;const y=scrollY;route();scrollTo(0,y);$(`[data-mark="${l.id}"]`)?.focus();toast(l.m?'In der Unterrichtsansicht zu sehen':'Aus der Unterrichtsansicht genommen')}
+  if(d.do==='unmark'){lessons.forEach(l=>l.m=false);route();toast('Alle Markierungen entfernt')}
+  if(d.do==='key')$('#key').innerHTML='<code>lp_beispiel_7Qm2xV9sKd4R</code><button class="btn" data-copy="lp_beispiel_7Qm2xV9sKd4R">Key kopieren</button><span class="small">Kopiere ihn jetzt, er wird nur einmal angezeigt. Der alte Key gilt nicht mehr.</span>';
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault();
+  if(e.target.id==='login'){const h={111111:'#/',222222:'#/unterrichtsansicht'}[$('#pin').value];if(h)location.hash=h;else{$('#pin').value='';$('#pin').focus();toast('Diese PIN stimmt nicht.')}}
+  if(e.target.className==='pinform'){e.target.reset();toast(e.target.dataset.name+' geändert')}
+  if(e.target.id==='upform'){
+    if(!up.files.length)return;
+    let l=match();const n=l?l.v[0].n+1:1;
+    if(!l){l={id:Math.max(...lessons.map(x=>x.id))+1,k:$('#uk').value.trim(),f:$('#uf').value.trim(),d:$('#ud').value,c:Math.random().toString(36).slice(2,6).padEnd(4,'x'),v:[]};lessons.push(l)}
+    l.t=$('#ut').value.trim();l.m=$('#um').checked;l.v.unshift(V(n,TODAY+'T07:15',up.files,$('#un').value.trim()));klasse=l.k;delete ver[l.id];dlg.close();
+    if(location.hash==='#/unterricht/'+l.id)detail(l.id);else location.hash='#/unterricht/'+l.id;
+    toast(`Version ${n} ist veröffentlicht`);
+  }
+});
+addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>
